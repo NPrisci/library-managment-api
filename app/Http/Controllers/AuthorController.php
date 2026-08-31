@@ -5,11 +5,20 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreAuthorRequest;
 use App\Http\Requests\UpdateAuthorRequest;
 use App\Http\Resources\AuthorResource;
+use App\Http\Resources\CustomPaginationCollection;
 use App\Models\Author;
 use Illuminate\Http\Request;
 
 class AuthorController extends Controller
 {
+    public function inde()
+    {
+        $authors = Author::withCount('books')
+            ->paginate(10);
+
+        return new CustomPaginationCollection($authors);
+    }
+
     public function index(Request $request)
     {
         $query = Author::withCount('books');

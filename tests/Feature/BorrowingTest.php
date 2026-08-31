@@ -73,7 +73,7 @@ class BorrowingTest extends TestCase
             ]);
 
         $response->assertStatus(201);
-        
+
         $response->assertJsonStructure([
             'id',
             'book_id',
@@ -92,7 +92,7 @@ class BorrowingTest extends TestCase
                 'email',
             ],
         ]);
-        
+
         $response->assertJson([
             'book_id' => $book->id,
             'user_id' => $user->id,
@@ -218,7 +218,7 @@ class BorrowingTest extends TestCase
             ->patchJson("/api/v1/borrowings/{$borrowing->id}/return");
 
         $response->assertStatus(200);
-        
+
         $response->assertJsonStructure([
             'id',
             'book_id',
@@ -351,7 +351,7 @@ class BorrowingTest extends TestCase
             ->getJson('/api/v1/borrowings');
 
         $response->assertStatus(200);
-        
+
         // Vérifier la structure de la réponse (avec pagination)
         $response->assertJsonStructure([
             'current_page',
@@ -425,7 +425,7 @@ class BorrowingTest extends TestCase
             ->getJson("/api/v1/borrowings/{$borrowing->id}");
 
         $response->assertStatus(200);
-        
+
         $response->assertJsonStructure([
             'id',
             'book_id',

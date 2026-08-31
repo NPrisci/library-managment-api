@@ -50,7 +50,7 @@ class BookTest extends TestCase
     public function test_authenticated_user_can_list_books(): void
     {
         $user = User::factory()->create();
-        
+
         $author = Author::create([
             'name' => 'George Orwell',
             'bio' => 'British writer.',
@@ -82,20 +82,20 @@ class BookTest extends TestCase
             ->getJson('/api/v1/books');
 
         $response->assertStatus(200);
-        
+
         $response->assertJsonStructure([
             'data' => [
                 '*' => [
-                    'id', 
-                    'title', 
-                    'isbn', 
-                    'description', 
-                    'author_id', 
-                    'status', 
-                    'is_available', 
-                    'price', 
+                    'id',
+                    'title',
+                    'isbn',
+                    'description',
+                    'author_id',
+                    'status',
+                    'is_available',
+                    'price',
                     'published_at',
-                    'created_at', 
+                    'created_at',
                     'updated_at'
                 ]
             ],
@@ -128,23 +128,23 @@ class BookTest extends TestCase
             ]);
 
         $response->assertStatus(201);
-        
+
         $response->assertJsonStructure([
             'data' => [
-                'id', 
-                'title', 
-                'isbn', 
-                'description', 
-                'author_id', 
-                'status', 
-                'is_available', 
-                'price', 
+                'id',
+                'title',
+                'isbn',
+                'description',
+                'author_id',
+                'status',
+                'is_available',
+                'price',
                 'published_at',
-                'created_at', 
+                'created_at',
                 'updated_at'
             ]
         ]);
-        
+
         $response->assertJson([
             'data' => [
                 'title' => '1984',
@@ -181,7 +181,7 @@ class BookTest extends TestCase
             'name' => 'Fiction',
             'slug' => 'fiction',
         ]);
-        
+
         $category2 = Category::create([
             'name' => 'Dystopian',
             'slug' => 'dystopian',
@@ -236,7 +236,7 @@ class BookTest extends TestCase
             'name' => 'George Orwell',
             'bio' => 'British writer.',
         ]);
-        
+
         $book = Book::create([
             'title' => '1984',
             'isbn' => '1111111111111',
@@ -252,15 +252,23 @@ class BookTest extends TestCase
             ->getJson("/api/v1/books/{$book->id}");
 
         $response->assertStatus(200);
-        
+
         $response->assertJsonStructure([
             'data' => [
-                'id', 'title', 'isbn', 'description', 'author_id', 
-                'status', 'is_available', 'price', 'published_at',
-                'created_at', 'updated_at'
+                'id',
+                'title',
+                'isbn',
+                'description',
+                'author_id',
+                'status',
+                'is_available',
+                'price',
+                'published_at',
+                'created_at',
+                'updated_at'
             ]
         ]);
-        
+
         $response->assertJson([
             'data' => [
                 'id' => $book->id,
@@ -284,7 +292,7 @@ class BookTest extends TestCase
             'name' => 'George Orwell',
             'bio' => 'British writer.',
         ]);
-        
+
         $book = Book::create([
             'title' => '1984',
             'isbn' => '1111111111111',
@@ -309,7 +317,7 @@ class BookTest extends TestCase
             ]);
 
         $response->assertStatus(200);
-        
+
         $response->assertJson([
             'data' => [
                 'id' => $book->id,
@@ -341,7 +349,7 @@ class BookTest extends TestCase
             'name' => 'George Orwell',
             'bio' => 'British writer.',
         ]);
-        
+
         $book = Book::create([
             'title' => '1984',
             'isbn' => '1111111111111',
@@ -360,7 +368,7 @@ class BookTest extends TestCase
             ]);
 
         $response->assertStatus(200);
-        
+
         $this->assertDatabaseHas('books', [
             'id' => $book->id,
             'title' => 'Nineteen Eighty-Four',
@@ -380,7 +388,7 @@ class BookTest extends TestCase
             'name' => 'George Orwell',
             'bio' => 'British writer.',
         ]);
-        
+
         $book = Book::create([
             'title' => '1984',
             'isbn' => '1111111111111',
@@ -398,8 +406,8 @@ class BookTest extends TestCase
         $response->assertStatus(204);
 
         $this->assertSoftDeleted('books', [
-    'id' => $book->id,
-]);
+            'id' => $book->id,
+        ]);
     }
 
     /**
@@ -493,7 +501,7 @@ class BookTest extends TestCase
 
         $data = $response->json('data');
         $ids = array_column($data, 'id');
-        
+
         // Vérifier que seul le livre emprunté est présent (1 résultat)
         $this->assertCount(1, $data);
         $this->assertEquals($borrowedBook->id, $data[0]['id']);
@@ -566,7 +574,7 @@ class BookTest extends TestCase
             'name' => 'Fiction',
             'slug' => 'fiction',
         ]);
-        
+
         $category2 = Category::create([
             'name' => 'Non-Fiction',
             'slug' => 'non-fiction',
@@ -705,9 +713,9 @@ class BookTest extends TestCase
             ->getJson('/api/v1/books?sort=title');
 
         $response->assertStatus(200);
-        
+
         $data = $response->json('data');
-        
+
         $this->assertEquals('Apple Book', $data[0]['title']);
         $this->assertEquals('Banana Book', $data[1]['title']);
         $this->assertEquals('Zebra Book', $data[2]['title']);
@@ -761,9 +769,9 @@ class BookTest extends TestCase
             ->getJson('/api/v1/books?sort=price');
 
         $response->assertStatus(200);
-        
+
         $data = $response->json('data');
-        
+
         $this->assertEquals(5.99, $data[0]['price']);
         $this->assertEquals(15.99, $data[1]['price']);
         $this->assertEquals(29.99, $data[2]['price']);
@@ -801,7 +809,7 @@ class BookTest extends TestCase
             'name' => 'George Orwell',
             'bio' => 'British writer.',
         ]);
-        
+
         Book::create([
             'title' => '1984',
             'isbn' => '9780451524935',
@@ -941,17 +949,17 @@ class BookTest extends TestCase
             'name' => 'George Orwell',
             'bio' => 'British writer.',
         ]);
-        
+
         $category1 = Category::create([
             'name' => 'Fiction',
             'slug' => 'fiction',
         ]);
-        
+
         $category2 = Category::create([
             'name' => 'Dystopian',
             'slug' => 'dystopian',
         ]);
-        
+
         $category3 = Category::create([
             'name' => 'Classic',
             'slug' => 'classic',
@@ -967,7 +975,7 @@ class BookTest extends TestCase
             'price' => 12.99,
             'published_at' => '1949-06-08',
         ]);
-        
+
         $book->categories()->attach([$category1->id, $category2->id]);
 
         $response = $this->actingAs($user)
@@ -993,7 +1001,7 @@ class BookTest extends TestCase
             'book_id' => $book->id,
             'category_id' => $category2->id,
         ]);
-        
+
         $this->assertDatabaseHas('book_category', [
             'book_id' => $book->id,
             'category_id' => $category3->id,
@@ -1010,7 +1018,7 @@ class BookTest extends TestCase
             'name' => 'George Orwell',
             'bio' => 'British writer.',
         ]);
-        
+
         $book = Book::create([
             'title' => '1984',
             'isbn' => '1111111111111',
@@ -1026,10 +1034,12 @@ class BookTest extends TestCase
             ->getJson("/api/v1/books/{$book->id}");
 
         $response->assertStatus(200);
-        
+
         $response->assertJsonStructure([
             'data' => [
-                'id', 'title', 'author' => ['id', 'name', 'bio']
+                'id',
+                'title',
+                'author' => ['id', 'name', 'bio']
             ]
         ]);
     }
@@ -1044,12 +1054,12 @@ class BookTest extends TestCase
             'name' => 'George Orwell',
             'bio' => 'British writer.',
         ]);
-        
+
         $category = Category::create([
             'name' => 'Fiction',
             'slug' => 'fiction',
         ]);
-        
+
         $book = Book::create([
             'title' => '1984',
             'isbn' => '1111111111111',
@@ -1066,10 +1076,12 @@ class BookTest extends TestCase
             ->getJson("/api/v1/books/{$book->id}");
 
         $response->assertStatus(200);
-        
+
         $response->assertJsonStructure([
             'data' => [
-                'id', 'title', 'categories' => [
+                'id',
+                'title',
+                'categories' => [
                     '*' => ['id', 'name', 'slug']
                 ]
             ]
@@ -1127,7 +1139,7 @@ class BookTest extends TestCase
 
         $data = $response->json('data');
         $ids = array_column($data, 'id');
-        
+
         $this->assertContains($availableBook->id, $ids);
         $this->assertContains($reservedBook->id, $ids);
         $this->assertNotContains($borrowedBook->id, $ids);
@@ -1181,9 +1193,9 @@ class BookTest extends TestCase
             ->getJson('/api/v1/books?min_price=10&max_price=20');
 
         $response->assertStatus(200);
-        
+
         $data = $response->json('data');
-        
+
         $this->assertCount(1, $data);
         $this->assertEquals('Mid Price Book', $data[0]['title']);
         $this->assertEquals(15.99, $data[0]['price']);
@@ -1217,7 +1229,7 @@ class BookTest extends TestCase
             ->getJson('/api/v1/books?per_page=5&page=2');
 
         $response->assertStatus(200);
-        
+
         $this->assertCount(5, $response->json('data'));
         $this->assertEquals(2, $response->json('meta.current_page'));
         $this->assertEquals(5, $response->json('meta.per_page'));

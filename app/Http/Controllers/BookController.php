@@ -62,14 +62,13 @@ class BookController extends Controller
         }
 
         // Filtre par fourchette de prix
-        // PriceCast stores prices as cents in the database.
         if ($request->filled('min_price')) {
-    $query->where('price', '>=', (int) round($request->min_price * 100));
-}
+            $query->where('price', '>=', (int) round($request->min_price * 100));
+        }
 
-if ($request->filled('max_price')) {
-    $query->where('price', '<=', (int) round($request->max_price * 100));
-}
+        if ($request->filled('max_price')) {
+            $query->where('price', '<=', (int) round($request->max_price * 100));
+        }
 
 
         // Tri
