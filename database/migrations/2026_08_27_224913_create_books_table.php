@@ -20,7 +20,8 @@ return new class extends Migration
             $table->string('status')->default('available');
             $table->date('published_at')->nullable();
             $table->boolean('is_available')->default(true);
-            $table->integer('price');
+            // $table->integer('price');
+            $table->decimal('price', 10, 2)->default(0);
             $table->timestamps();
             $table->softDeletes();
         });

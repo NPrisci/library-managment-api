@@ -2,96 +2,141 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreBookRequest;
+use App\Http\Requests\UpdateBookRequest;
+use App\Http\Resources\BookCollection;
+use App\Http\Resources\BookResource;
 use App\Models\Book;
 use Illuminate\Http\Request;
 
 class BookController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index(Request $request)
     {
         $query = Book::with(['author', 'categories']);
 
-        if ($request->has('available')){
-            $query->available($request->boolean('available'));
+        // Filtre par disponibilité
+        if ($request->has('available')) {
+            $query->where(
+                'is_available',
+                $request->boolean('available')
+            );
         }
 
+        // Filtre par auteur
         if ($request->filled('author_id')) {
-            $query->byAuthor($request->integer('author_id'));
+            $query->where(
+                'author_id',
+                $request->integer('author_id')
+            );
         }
 
-        if ($request->filled('category_id')){
-            $query->byCategory($request->integer('category_id'));
+        // Filtre par catégorie
+        if ($request->filled('category_id')) {
+            $query->whereHas('categories', function ($q) use ($request) {
+                $q->where(
+                    'categories.id',
+                    $request->integer('category_id')
+                );
+            });
         }
 
-        $books = $query->paginate(10);
+        // Filtre par statut
+        if ($request->filled('status')) {
+            $statuses = $request->input('status');
 
-        return response()->json($books);
+            if (is_array($statuses)) {
+                $query->whereIn('status', $statuses);
+            } else {
+                $query->where('status', $statuses);
+            }
+        }
+
+        // Recherche par titre
+        if ($request->filled('search')) {
+            $query->where(
+                'title',
+                'LIKE',
+                '%' . $request->search . '%'
+            );
+        }
+
+        // Filtre par fourchette de prix
+        // PriceCast stores prices as cents in the database.
+        if ($request->filled('min_price')) {
+    $query->where('price', '>=', (int) round($request->min_price * 100));
+}
+
+if ($request->filled('max_price')) {
+    $query->where('price', '<=', (int) round($request->max_price * 100));
+}
+
+
+        // Tri
+        $sortField = $request->input('sort', 'id');
+        $sortDirection = $request->input('direction', 'asc');
+
+        $query->orderBy($sortField, $sortDirection);
+
+        // Pagination
+        $perPage = $request->input('per_page', 10);
+
+        $books = $query->paginate($perPage);
+
+        return new BookCollection($books);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(StoreBookRequest $request)
     {
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'isbn' =>['required', 'string', 'max:255', 'unique:books,isbn'],
-            'author_id' =>['required', 'exists:authors,id'],
-            'is_available' =>['required', 'boolean'],
-            'published_at' =>['nulllable', 'date'],
-            'price' =>['required', 'numeric', 'min:0'],
-            'status' =>['required', 'in:available,borrowed,reserved,damaged'],
-        ]);
+        $data = $request->validated();
 
-        $book = Book::create($validated);
+        $categoryIds = $data['category_ids'] ?? [];
 
-        return response()->json($book, 201);
+        unset($data['category_ids']);
+
+        $book = Book::create($data);
+
+        $book->categories()->sync($categoryIds);
+
+        $book->load(['author', 'categories']);
+
+        return (new BookResource($book))
+            ->response()
+            ->setStatusCode(201);
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(Book $book)
     {
         $book->load(['author', 'categories']);
 
-        return response()->json($book);
+        return new BookResource($book);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Book $book)
-    {
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'isbn' => [
-                'required', 'string', 'max:255', 'unique:books,isbn' . $book->id,
-            ],
-            'author_id' => ['required', 'exists:authors,id'],
-            'is_available' => ['required', 'boolean'],
-            'published_at' => ['nullable', 'date'],
-            'price' => ['required', 'numeric', 'min:0'],
-            'status' => ['required', 'in:available,borrowed,reserved,damaged'],
-        ]);
+    public function update(
+        UpdateBookRequest $request,
+        Book $book
+    ) {
+        $data = $request->validated();
 
-        $book->update($validated);
+        $categoryIds = $data['category_ids'] ?? null;
 
-        return response()->json($book);
+        unset($data['category_ids']);
+
+        $book->update($data);
+
+        if ($categoryIds !== null) {
+            $book->categories()->sync($categoryIds);
+        }
+
+        $book->load(['author', 'categories']);
+
+        return new BookResource($book);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Book $book)
     {
         $book->delete();
 
-        return response()->json([
-            'message' =>'Book deleted sucessfully',
-        ]);
+        return response()->noContent();
     }
 }

@@ -1,34 +1,32 @@
 <?php
+// app/Http/Requests/StoreBookRequest.php
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
+use App\Enums\BookStatus;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Enum;
 
 class StoreBookRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
     {
         return [
-            'title' => ['required', 'string'],
-            'isbn' => ['required', 'unique:books,isbn'],
-            'author_id' => ['required', 'exists:authors,id'],
-            'price' => ['required', 'integer', 'min:0'],
-            'category_ids' => ['nullable', 'array'],
-            'category_ids.*' => ['exists:categories,id'],
+            'title' => 'required|string|max:255',
+            'isbn' => 'required|string|max:20|unique:books,isbn',
+            'description' => 'nullable|string',
+            'author_id' => 'required|exists:authors,id',
+            'status' => ['nullable', new Enum(BookStatus::class)],
+            'is_available' => 'boolean',
+            'price' => 'required|numeric|min:0',
+            'published_at' => 'nullable|date',
+            'category_ids' => 'nullable|array',
+            'category_ids.*' => 'exists:categories,id',
         ];
     }
 }

@@ -1,39 +1,34 @@
 <?php
+// app/Http/Requests/UpdateBookRequest.php
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
+use App\Enums\BookStatus;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Enum;
 
 class UpdateBookRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
     {
-        $book = $this->route('book');
+        $bookId = $this->route('book') ? $this->route('book')->id : null;
+        
         return [
-            'title' => ['sometimes', 'string'],
-            'isbn' =>[
-                'sometimes',
-                Rule::unique('books', 'isbn')->ignore($book),
-            ],
-            'author_id' => ['sometimes', 'exists:authors,id'],
-            'price' => ['sometimes', 'integer', 'min:0'],
-            'category_ids' => ['nullable', 'array'],
-            'category_ids.*' => ['exists:categories,id'],
+            'title' => 'sometimes|required|string|max:255',
+            'isbn' => 'sometimes|required|string|max:20|unique:books,isbn,' . $bookId,
+            'description' => 'nullable|string',
+            'author_id' => 'sometimes|required|exists:authors,id',
+            'status' => ['nullable', new Enum(BookStatus::class)],
+            'is_available' => 'boolean',
+            'price' => 'sometimes|required|numeric|min:0',
+            'published_at' => 'nullable|date',
+            'category_ids' => 'nullable|array',
+            'category_ids.*' => 'exists:categories,id',
         ];
     }
 }

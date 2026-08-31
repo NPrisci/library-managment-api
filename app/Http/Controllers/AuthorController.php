@@ -2,63 +2,104 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreAuthorRequest;
+use App\Http\Requests\UpdateAuthorRequest;
+use App\Http\Resources\AuthorResource;
 use App\Models\Author;
 use Illuminate\Http\Request;
 
 class AuthorController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request)
     {
-        $authors = Author::withCount('books')->paginate(10);
-        // return response()->json($authors);
-        return response()->json($authors, 200);
+        $query = Author::withCount('books');
+
+        if ($request->boolean('with_trashed')) {
+            $query->withTrashed();
+        }
+
+        if ($request->filled('filter.name')) {
+            $query->where(
+                'name',
+                'like',
+                '%' . $request->input('filter.name') . '%'
+            );
+        }
+
+        $sort = $request->input('sort', 'id');
+
+        $allowedSorts = [
+            'id',
+            'name',
+            'created_at',
+            'updated_at',
+        ];
+
+        if (in_array($sort, $allowedSorts, true)) {
+            $query->orderBy($sort);
+        }
+
+        $perPage = $request->integer('per_page', 10);
+
+        $authors = $query->paginate($perPage);
+
+        return AuthorResource::collection($authors);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(StoreAuthorRequest $request)
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-        ]);
-        $author = Author::create($validated);
-        return response()->json($author, 201);
+        $author = Author::create($request->validated());
+
+        return (new AuthorResource($author))
+            ->response()
+            ->setStatusCode(201);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Author $author)
+    public function show($id)
     {
-        $author->load('books');
-        return response()->json($author, 200);
+        $author = Author::find($id);
+
+        if (!$author) {
+            return response()->json([
+                'message' => 'Author not found',
+            ], 404);
+        }
+
+        $author->loadCount('books');
+
+        return new AuthorResource($author);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Author $author)
+    public function update(UpdateAuthorRequest $request, Author $author)
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-        ]);
-        $author->update($validated);
-        return response()->json($author, 200);
+        $author->update($request->validated());
+
+        $author->loadCount('books');
+
+        return new AuthorResource($author);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Author $author)
     {
         $author->delete();
-        // return response()->json([
-        //     'message'=>'Author deleted with success.',
-        // ]);
+
         return response()->noContent();
+    }
+
+    public function restore($id)
+    {
+        $author = Author::withTrashed()->find($id);
+
+        if (!$author) {
+            return response()->json([
+                'message' => 'Author not found',
+            ], 404);
+        }
+
+        $author->restore();
+
+        $author->loadCount('books');
+
+        return new AuthorResource($author);
     }
 }

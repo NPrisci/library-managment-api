@@ -2,18 +2,19 @@
 
 namespace App\Models;
 
+use App\Casts\PriceCast;
 use App\Enums\BookStatus;
+use App\Traits\LogsActivity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use PhpParser\Node\Expr\Cast;
 
 class Book extends Model
 {
-    use SoftDeletes;
+    use SoftDeletes, LogsActivity;
 
     protected $fillable = [
         'title',
@@ -28,11 +29,12 @@ class Book extends Model
 
     protected $casts = [
         'is_available' => 'boolean',
-        'published_at' => 'date',
-        'price' => 'decimal:2',
+        'published_at' => 'date:Y-m-d',
         'status' => BookStatus::class,
+        'price' => PriceCast::class,
     ];
 
+    
     public function scopeAvailable(Builder $query): void
     {
         $query->where('is_available', true);
