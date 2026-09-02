@@ -26,7 +26,6 @@ class BookResource extends JsonResource
             'status' => $this->status?->value,
             'author' => $this->whenLoaded('author'),
             'categories' => $this->whenLoaded('categories'),
-            // 'published_at' => $this->published_at?->toISOString(),
             'published_at' => $this->published_at?->format('Y-m-d'),
             'created_at' => $this->created_at?->toISOString(),
             'updated_at' => $this->updated_at?->toISOString(),

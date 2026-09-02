@@ -64,7 +64,7 @@ class BorrowingPolicy
         return true;
     }
 
-    public function return(User $user, Borrowing $borrowing): bool
+    public function returnBook(User $user, Borrowing $borrowing): bool
     {
         return $user->id === $borrowing->user_id;
     }

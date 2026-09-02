@@ -30,7 +30,6 @@ class BaseFormRequest extends FormRequest
         ];
     }
 
-    #[Override]
     protected function failedValidation(Validator $validator)
     {
         throw new HttpResponseException(
@@ -39,6 +38,5 @@ class BaseFormRequest extends FormRequest
                 'errors' => $validator->errors(),
             ], 422)
         );
-        // return parent::failedValidation($validator);
     }
 }

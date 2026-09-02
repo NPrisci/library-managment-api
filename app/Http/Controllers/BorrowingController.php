@@ -1,5 +1,4 @@
 <?php
-// app/Http/Controllers/BorrowingController.php
 
 namespace App\Http\Controllers;
 
@@ -89,7 +88,6 @@ class BorrowingController extends Controller
             ], 404);
         }
 
-        // Utiliser $user->id au lieu de auth()->id()
         if ($borrowing->user_id !== $user->id) {
             return response()->json([
                 'message' => 'This action is unauthorized.',
@@ -102,19 +100,14 @@ class BorrowingController extends Controller
     /**
      * PATCH /api/v1/borrowings/{borrowing}/return
      */
+
     public function returnBook(Request $request, Borrowing $borrowing): JsonResponse
     {
-        try {
-            $user = $request->user();
-            
-            // Utiliser $user->id au lieu de auth()->id()
-            if ($borrowing->user_id !== $user->id) {
-                return response()->json([
-                    'message' => 'This action is unauthorized.',
-                ], 403);
-            }
+        $this->authorize('returnBook', $borrowing);
 
+        try {
             $borrowing = $this->borrowingService->returnBook($borrowing);
+
             $borrowing->load(['book', 'user']);
 
             return response()->json($borrowing, 200);
@@ -125,42 +118,4 @@ class BorrowingController extends Controller
         }
     }
 
-    /**
-     * PATCH /api/v1/borrowings/{borrowing}/extend
-     */
-    public function extend(Request $request, Borrowing $borrowing): JsonResponse
-    {
-        $user = $request->user();
-
-        if ($borrowing->user_id !== $user->id) {
-            return response()->json([
-                'message' => 'This action is unauthorized.',
-            ], 403);
-        }
-
-       $validator = Validator::make($request->all(), [
-    'name' => 'required|string|max:255',
-    'email' => 'required|email',
-    'password' => 'required|string|min:8',
-]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'message' => 'Validation failed',
-                'errors' => $validator->errors(),
-            ], 422);
-        }
-
-        $newDueDate = Carbon::parse($request->due_date);
-        
-        if ($newDueDate->diffInDays(now()) > 30) {
-            return response()->json([
-                'message' => 'Cannot extend borrowing beyond 30 days',
-            ], 422);
-        }
-
-        $borrowing->load(['book', 'user']);
-
-        return response()->json($borrowing, 200);
-    }
 }

@@ -40,12 +40,12 @@ class Book extends Model
         $query->where('is_available', true);
     }
 
-    public function scoopeByAuthor(Builder $query, $authorId): void
+    public function scopeByAuthor(Builder $query, $authorId): void
     {
         $query->where('author_id', $authorId);
     }
 
-    public function scoopePublished(Builder $query):void
+    public function scopePublished(Builder $query):void
     {
         $query->whereNotNull('published_at');
     }

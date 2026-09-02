@@ -1,13 +1,11 @@
 <?php
-// app/Http/Requests/UpdateBookRequest.php
 
 namespace App\Http\Requests;
 
 use App\Enums\BookStatus;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Enum;
 
-class UpdateBookRequest extends FormRequest
+class UpdateBookRequest extends BaseFormRequest
 {
     public function authorize(): bool
     {

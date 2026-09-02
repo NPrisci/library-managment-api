@@ -23,6 +23,6 @@ Route::prefix('v1')->group(function () {
         Route::post('/borrowings', [BorrowingController::class, 'store']);
         Route::get('/borrowings/{id}', [BorrowingController::class, 'show']);
         Route::patch('/borrowings/{borrowing}/return', [BorrowingController::class, 'returnBook']);
-        Route::patch('/borrowings/{borrowing}/extend', [BorrowingController::class, 'extend']);
+
     });
 });

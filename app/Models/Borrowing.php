@@ -1,5 +1,4 @@
 <?php
-// app/Models/Borrowing.php
 
 namespace App\Models;
 
