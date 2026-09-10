@@ -1,5 +1,4 @@
 <?php
-// tests/Feature/BookTest.php
 
 namespace Tests\Feature;
 
@@ -502,7 +501,6 @@ class BookTest extends TestCase
         $data = $response->json('data');
         $ids = array_column($data, 'id');
 
-        // Vérifier que seul le livre emprunté est présent (1 résultat)
         $this->assertCount(1, $data);
         $this->assertEquals($borrowedBook->id, $data[0]['id']);
     }

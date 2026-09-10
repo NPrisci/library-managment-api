@@ -211,7 +211,7 @@ class AuthorTest extends TestCase
         $this->assertDatabaseHas('authors', [
             'id' => $author->id,
             'name' => 'Updated Name Only',
-            'bio' => 'Original biography', // Unchanged
+            'bio' => 'Original biography',
         ]);
     }
 

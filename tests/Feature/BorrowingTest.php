@@ -1,5 +1,4 @@
 <?php
-// tests/Feature/BorrowingTest.php
 
 namespace Tests\Feature;
 
@@ -167,12 +166,10 @@ class BorrowingTest extends TestCase
             'published_at' => '1949-06-08',
         ]);
 
-        // First borrowing
         $this->actingAs($user)->postJson('/api/v1/borrowings', [
             'book_id' => $book->id,
         ]);
 
-        // Try to borrow again
         $response = $this->actingAs($user)
             ->postJson('/api/v1/borrowings', [
                 'book_id' => $book->id,
@@ -352,7 +349,6 @@ class BorrowingTest extends TestCase
 
         $response->assertStatus(200);
 
-        // Vérifier la structure de la réponse (avec pagination)
         $response->assertJsonStructure([
             'current_page',
             'data' => [
@@ -650,59 +646,6 @@ class BorrowingTest extends TestCase
     }
 
     /**
-     * Test that user can extend borrowing due date
-     */
-    // public function test_user_can_extend_borrowing_due_date(): void
-    // {
-    //     $user = User::factory()->create();
-    //     $author = Author::create([
-    //         'name' => 'George Orwell',
-    //         'bio' => 'British writer.',
-    //     ]);
-
-    //     $book = Book::create([
-    //         'title' => '1984',
-    //         'isbn' => '9780451524935',
-    //         'description' => 'A dystopian novel.',
-    //         'author_id' => $author->id,
-    //         'status' => BookStatus::BORROWED,
-    //         'is_available' => false,
-    //         'price' => 12.99,
-    //         'published_at' => '1949-06-08',
-    //     ]);
-
-    //     $borrowing = Borrowing::create([
-    //         'book_id' => $book->id,
-    //         'user_id' => $user->id,
-    //         'borrowed_at' => now()->subDays(10),
-    //         'due_date' => now()->addDays(4),
-    //         'returned_at' => null,
-    //         'notes' => null,
-    //     ]);
-
-    //     $newDueDate = now()->addDays(14);
-        
-    //     // Note: Vous devez ajouter cette route dans votre fichier de routes si elle n'existe pas
-    //     $response = $this->actingAs($user)
-    //         ->patchJson("/api/v1/borrowings/{$borrowing->id}/extend", [
-    //             'due_date' => $newDueDate->toISOString(),
-    //         ]);
-
-    //     $response->assertStatus(200);
-        
-    //     $this->assertDatabaseHas('borrowings', [
-    //         'id' => $borrowing->id,
-    //     ]);
-    // }
-
-    /**
-     * Test that user cannot extend borrowing beyond max days
-     */
-    // tests/Feature/BorrowingTest.php
-
-
-
-    /**
      * Test that returns 404 when borrowing not found
      */
     public function test_returns_404_when_borrowing_not_found(): void
@@ -795,7 +738,6 @@ class BorrowingTest extends TestCase
             'published_at' => '1949-06-08',
         ]);
 
-        // Past borrowing (returned)
         Borrowing::create([
             'book_id' => $book->id,
             'user_id' => $user->id,
@@ -804,7 +746,6 @@ class BorrowingTest extends TestCase
             'notes' => null,
         ]);
 
-        // Current borrowing (active)
         Borrowing::create([
             'book_id' => $book->id,
             'user_id' => $user->id,
